@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1><i class="fas fa-clipboard-list"></i> Gestión de Pedidos</h1>
+                <p class="mb-0">Administra los pedidos del restaurante</p>
+            </div>
+            <div class="col-auto">
+                <a href="/pedidos/nuevo" class="btn btn-light">
+                    <i class="fas fa-plus"></i> Nuevo Pedido
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container-main">
+    <div class="container-fluid">
+        <!-- Filtros -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <a href="/pedidos" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-list"></i> Todos
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="/pedidos/pendientes" class="btn btn-outline-warning w-100">
+                    <i class="fas fa-hourglass-start"></i> Pendientes
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="/pedidos/preparacion" class="btn btn-outline-info w-100">
+                    <i class="fas fa-fire"></i> En Preparación
+                </a>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <style>
+            .badge-pendiente {
+                background-color: #ffc107;
+                color: #000;
+            }
+
+            .badge-preparando {
+                background-color: #17a2b8;
+            }
+
+            .badge-listo {
+                background-color: #28a745;
+            }
+
+            .badge-entregado {
+                background-color: #6c757d;
+            }
+
+            .badge-cancelado {
+                background-color: #dc3545;
+            }
+        </style>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Mesa</th>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Fecha Pedido</th>
+                        <th>Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="pedido : ${pedidos}">
+                        <td th:text="${pedido.idPedido}"></td>
+                        <td th:text="${pedido.mesa.numero}"></td>
+                        <td th:text="${pedido.cliente != null ? pedido.cliente.nombres + ' ' + pedido.cliente.apellidos : 'N/A'}"></td>
+                        <td>
+                            <span th:class="'badge badge-' + ${pedido.estado.toLowerCase()}" th:text="${pedido.estado}"></span>
+                        </td>
+                        <td th:text="${#temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${'$' + pedido.total}"></td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a th:href="@{/pedidos/editar/{id}(id=${pedido.idPedido})}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a th:if="${pedido.estado != 'entregado' and pedido.estado != 'cancelado'}"
+                                   th:href="@{/pedidos/cambiar-estado/{id}/listo(id=${pedido.idPedido})}" 
+                                   class="btn btn-sm btn-success">
+                                    <i class="fas fa-check"></i>
+                                </a>
+                                <a th:href="@{/pedidos/eliminar/{id}(id=${pedido.idPedido})}" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('¿Eliminar pedido?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pedidos)}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No hay pedidos registrados
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

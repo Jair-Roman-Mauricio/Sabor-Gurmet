@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulos Disponibles - SaborGourmet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: #2c3e50;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .nav-link {
+            color: #ecf0f1 !important;
+        }
+
+        .nav-link:hover {
+            color: #fff !important;
+        }
+
+        .container-modulos {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .modulos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .modulo-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modulo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .modulo-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modulo-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .modulo-description {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .modulo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .modulo-disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .modulo-disabled .modulo-card {
+            background: #f5f5f5;
+        }
+
+        .header-section {
+            color: white;
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .btn-volver {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-volver:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .rol-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">🍽️ SaborGourmet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-home"></i> Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" href="/admin/auditoria">
+                            <i class="fas fa-history"></i> Auditoría
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="header-section">
+        <h1>Módulos Disponibles</h1>
+        <p>Selecciona un módulo para continuar</p>
+        <div class="user-info">
+            Bienvenido, <strong th:text="${username}"></strong>
+            <div class="rol-badge" th:if="${isAdmin}">👨‍💼 Administrador</div>
+            <div class="rol-badge" th:if="${isMozo}">🧑‍🍳 Mozo</div>
+            <div class="rol-badge" th:if="${isCocinero}">👨‍🍳 Cocinero</div>
+            <div class="rol-badge" th:if="${isCajero}">💰 Cajero</div>
+        </div>
+    </div>
+
+    <!-- Módulos -->
+    <div class="container-modulos">
+        <div class="modulos-grid">
+            <!-- Módulo Clientes (Solo Admin) -->
+            <div th:if="${isAdmin}">
+                <a href="/clientes" class="modulo-card">
+                    <div class="modulo-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="modulo-title">Clientes</div>
+                    <div class="modulo-description">Gestiona la base de datos de clientes</div>
+                    <div class="modulo-badge">Admin</div>
+                </a>
+            </div>
+
+            <!-- Módulo Mesas (Solo Admin) -->
+            <div th:if="${isAdmin}">
+                <a href="/mesas" class="modulo-card">
+                    <div class="modulo-icon">
+                        <i class="fas fa-table"></i>
+                    </div>
+                    <div class="modulo-title">Mesas</div>
+                    <div class="modulo-description">Gestiona las mesas del restaurante</div>
+                    <div class="modulo-badge">Admin</div>
+                </a>
+            </div>
+
+            <!-- Módulo Pedidos (Mozo y Cocinero) -->
+            <div th:if="${isMozo or isCocinero}">
+                <a href="/pedidos" class="modulo-card">
+                    <div class="modulo-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="modulo-title">Pedidos</div>
+                    <div class="modulo-description">Gestiona los pedidos del restaurante</div>
+                    <div class="modulo-badge" th:if="${isMozo}">Mozo</div>
+                    <div class="modulo-badge" th:if="${isCocinero}">Cocinero</div>
+                </a>
+            </div>
+
+            <!-- Módulo Ventas (Cajero y Admin) -->
+            <div th:if="${isCajero or isAdmin}">
+                <a href="/ventas" class="modulo-card">
+                    <div class="modulo-icon">
+                        <i class="fas fa-cash-register"></i>
+                    </div>
+                    <div class="modulo-title">Ventas</div>
+                    <div class="modulo-description">Gestiona las ventas y cobros</div>
+                    <div class="modulo-badge" th:if="${isCajero}">Cajero</div>
+                    <div class="modulo-badge" th:if="${isAdmin}">Admin</div>
+                </a>
+            </div>
+
+            <!-- Módulo Inventario (Solo Admin) -->
+            <div th:if="${isAdmin}">
+                <a href="/inventario" class="modulo-card">
+                    <div class="modulo-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="modulo-title">Inventario</div>
+                    <div class="modulo-description">Gestiona el inventario de productos</div>
+                    <div class="modulo-badge">Admin</div>
+                </a>
+            </div>
+
+            <!-- Módulo Usuarios (Solo Admin) -->
+            <div th:if="${isAdmin}">
+                <a href="/admin/usuarios" class="modulo-card">
+                    <div class="modulo-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="modulo-title">Usuarios</div>
+                    <div class="modulo-description">Gestiona los usuarios del sistema</div>
+                    <div class="modulo-badge">Admin</div>
+                </a>
+            </div>
+
+            <!-- Módulo Auditoría (Solo Admin) -->
+            <div th:if="${isAdmin}">
+                <a href="/admin/auditoria" class="modulo-card">
+                    <div class="modulo-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="modulo-title">Auditoría</div>
+                    <div class="modulo-description">Visualiza el registro de auditoría</div>
+                    <div class="modulo-badge">Admin</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

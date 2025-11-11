@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría - SaborGourmet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table thead {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .badge-create {
+            background-color: #28a745;
+        }
+
+        .badge-update {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .badge-delete {
+            background-color: #dc3545;
+        }
+
+        .badge-cliente {
+            background-color: #667eea;
+        }
+
+        .badge-mesa {
+            background-color: #764ba2;
+        }
+
+        .small-text {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-form button {
+            padding: 10px 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">🍽️ SaborGourmet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/clientes">Clientes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/mesas">Mesas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/usuarios">Usuarios</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/admin/auditoria">Auditoría</a>
+                    </li>
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-outline-light btn-sm">Cerrar Sesión</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-history"></i> Registro de Auditoría</h1>
+            <p class="mb-0">Historial de todas las acciones realizadas en el sistema</p>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h5 class="mb-3">Filtros</h5>
+            <div class="filter-form">
+                <input type="text" class="form-control" placeholder="Buscar por usuario..." id="filterUser">
+                <select class="form-select" id="filterEntity">
+                    <option value="">-- Todas las entidades --</option>
+                    <option value="Cliente">Cliente</option>
+                    <option value="Mesa">Mesa</option>
+                </select>
+                <select class="form-select" id="filterAction">
+                    <option value="">-- Todas las acciones --</option>
+                    <option value="CREATE">Crear</option>
+                    <option value="UPDATE">Actualizar</option>
+                    <option value="DELETE">Eliminar</option>
+                </select>
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <button class="btn btn-secondary" onclick="clearFilters()">
+                    <i class="fas fa-redo"></i> Limpiar
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table class="table table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Entidad</th>
+                        <th>Acción</th>
+                        <th>ID Registro</th>
+                        <th>Usuario</th>
+                        <th>Fecha y Hora</th>
+                        <th>Detalles</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="auditoria : ${auditorias}">
+                        <td th:text="${auditoria.idAuditoria}"></td>
+                        <td>
+                            <span th:class="'badge badge-' + ${auditoria.entidad.toLowerCase()}" th:text="${auditoria.entidad}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${auditoria.accion == 'CREATE'}" class="badge badge-create">Crear</span>
+                            <span th:if="${auditoria.accion == 'UPDATE'}" class="badge badge-update">Actualizar</span>
+                            <span th:if="${auditoria.accion == 'DELETE'}" class="badge badge-delete">Eliminar</span>
+                        </td>
+                        <td th:text="${auditoria.idRegistro}"></td>
+                        <td>
+                            <strong th:text="${auditoria.usuarioResponsable}"></strong>
+                        </td>
+                        <td>
+                            <small class="small-text" th:text="${#temporals.format(auditoria.fechaHora, 'dd/MM/yyyy HH:mm:ss')}"></small>
+                        </td>
+                        <td>
+                            <small class="small-text" th:text="${#strings.abbreviate(auditoria.detalles, 50)}"></small>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(auditorias)}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No hay registros de auditoría
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function applyFilters() {
+            const user = document.getElementById('filterUser').value;
+            const entity = document.getElementById('filterEntity').value;
+            const action = document.getElementById('filterAction').value;
+
+            let url = '/admin/auditoria';
+            const params = new URLSearchParams();
+
+            if (user) params.append('usuario', user);
+            if (entity) params.append('entidad', entity);
+            if (action) params.append('accion', action);
+
+            if (params.toString()) {
+                url += '?' + params.toString();
+            }
+
+            window.location.href = url;
+        }
+
+        function clearFilters() {
+            document.getElementById('filterUser').value = '';
+            document.getElementById('filterEntity').value = '';
+            document.getElementById('filterAction').value = '';
+            window.location.href = '/admin/auditoria';
+        }
+    </script>
+</body>
+</html>

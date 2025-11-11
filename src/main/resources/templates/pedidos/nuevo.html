@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container-fluid">
+        <h1><i class="fas fa-plus-circle"></i> Crear Nuevo Pedido</h1>
+        <p>Registra un nuevo pedido en el sistema</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container-main">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+            <h2 class="form-title">
+                <i class="fas fa-plus-circle"></i> Crear Nuevo Pedido
+            </h2>
+
+            <form th:action="@{/pedidos/guardar}" th:object="${pedido}" method="post" novalidate>
+                <!-- Mesa -->
+                <div class="form-group">
+                    <label for="mesa" class="form-label">Mesa *</label>
+                    <select class="form-select" id="mesa" th:field="*{mesa}" required>
+                        <option value="">-- Selecciona una mesa --</option>
+                        <option th:each="mesa : ${mesas}" th:value="${mesa.idMesa}" th:text="${'Mesa ' + mesa.numero + ' (' + mesa.capacidad + ' personas)'}"></option>
+                    </select>
+                </div>
+
+                <!-- Cliente -->
+                <div class="form-group">
+                    <label for="cliente" class="form-label">Cliente</label>
+                    <select class="form-select" id="cliente" th:field="*{cliente}">
+                        <option value="">-- Selecciona un cliente (opcional) --</option>
+                        <option th:each="cliente : ${clientes}" th:value="${cliente.idCliente}" th:text="${cliente.nombres + ' ' + cliente.apellidos}"></option>
+                    </select>
+                </div>
+
+                <!-- Total -->
+                <div class="form-group">
+                    <label for="total" class="form-label">Total</label>
+                    <input 
+                        type="number" 
+                        class="form-control" 
+                        id="total" 
+                        th:field="*{total}"
+                        placeholder="0.00"
+                        step="0.01"
+                        min="0">
+                </div>
+
+                <!-- Observaciones -->
+                <div class="form-group">
+                    <label for="observaciones" class="form-label">Observaciones</label>
+                    <textarea 
+                        class="form-control" 
+                        id="observaciones" 
+                        th:field="*{observaciones}"
+                        placeholder="Notas especiales del pedido"
+                        rows="3"></textarea>
+                </div>
+
+                <!-- Buttons -->
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save"></i> Guardar Pedido
+                    </button>
+                    <a href="/pedidos" class="btn btn-secondary w-100 mt-2">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>
